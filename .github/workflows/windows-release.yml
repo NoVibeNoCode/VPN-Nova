@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $package = Resolve-Path 'build/windows/VPN Nova'
-          & "$package/Tests/selftest.ps1" --only links,config,rulesets,fuzz,pipe,live,e2e
+          & "$package/Tests/selftest.ps1" --only 'links,config,rulesets,fuzz,pipe,live,e2e'
           if ($LASTEXITCODE -ne 0) { throw "Windows self-test failed ($LASTEXITCODE)." }
       - name: Verify installation, service, TUN and removal
         shell: pwsh
