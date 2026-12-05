@@ -42,7 +42,9 @@ if (-not (Test-Path (Join-Path $source ".git"))) {
 if ((Invoke-Checked "git.exe" @("-C", $source, "rev-parse", "HEAD")) -ne $coreCommit) {
     throw "Expected sing-box $coreTag ($coreCommit) in $source"
 }
-$patch = Join-Path $root "App/Patches/sing-box-reality-mlkem.patch"
+$patch = Join-Path $vendor "sing-box-reality-mlkem.patch"
+$patchText = [IO.File]::ReadAllText((Join-Path $root "App/Patches/sing-box-reality-mlkem.patch"))
+[IO.File]::WriteAllText($patch, $patchText.Replace("`r`n", "`n"))
 & git.exe -C $source apply --reverse --check $patch 2>$null
 if ($LASTEXITCODE -ne 0) { Invoke-Checked "git.exe" @("-C", $source, "apply", $patch) }
 $changedFiles = @(Invoke-Checked "git.exe" @("-C", $source, "status", "--porcelain"))
