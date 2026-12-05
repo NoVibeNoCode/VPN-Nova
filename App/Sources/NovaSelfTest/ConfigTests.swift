@@ -67,7 +67,7 @@ func configTests() {
     let claude = ConfigBuilder.appPathRegexes("/Users/alex/Desktop/Claude.app")[0]
     T.check(matches(claude, "/Users/alex/Desktop/Claude.app/Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper"), "Claude: хелпер ловится")
     T.check(matches(claude, "/Applications/Claude.app/Contents/MacOS/Claude"), "Claude: после переноса в /Applications правило работает")
-    T.check(!matches(claude, "/Applications/Claude Code.app/Contents/MacOS/x") && !matches(claude, "/Applications/NotClaude.app/Contents/MacOS/x"), "Claude: не ловит похожие имена")
+    T.check(!matches(claude, "/Applications/Claude Test.app/Contents/MacOS/x") && !matches(claude, "/Applications/NotClaude.app/Contents/MacOS/x"), "Claude: не ловит похожие имена")
     let safariRx = ConfigBuilder.appPathRegexes("/Applications/Safari.app")[0]
     T.check(matches(safariRx, "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"), "Safari: реальный путь в Cryptexes ловится")
     T.check(matches(ConfigBuilder.appPathRegexes("/usr/bin")[0], "/usr/bin/curl") && !matches(ConfigBuilder.appPathRegexes("/usr/bin")[0], "/usr/local/bin/curl"), "папка: только её содержимое")

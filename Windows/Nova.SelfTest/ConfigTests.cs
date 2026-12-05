@@ -61,7 +61,7 @@ static class ConfigTests
         var claude = ConfigBuilder.AppPathRegexes(@"C:\Users\alex\AppData\Local\AnthropicClaude\app-1.2.3\Claude.exe")[0];
         T.Check(Matches(claude, @"C:\Users\alex\AppData\Local\AnthropicClaude\app-1.4.0\Claude.exe"), "Claude: после обновления (новая папка версии) правило работает");
         T.Check(Matches(claude, @"c:\users\alex\appdata\local\anthropicclaude\app-1.2.3\claude.exe"), "Claude: регистр пути не важен");
-        T.Check(!Matches(claude, @"C:\Program Files\Claude Code\claude-code.exe") && !Matches(claude, @"C:\x\NotClaude.exe"), "Claude: не ловит похожие имена");
+        T.Check(!Matches(claude, @"C:\Program Files\Claude Test\claude-test.exe") && !Matches(claude, @"C:\x\NotClaude.exe"), "Claude: не ловит похожие имена");
         var chrome = ConfigBuilder.AppPathRegexes(@"C:\Program Files\Google\Chrome\Application\chrome.exe")[0];
         T.Check(Matches(chrome, @"C:\Users\a\AppData\Local\Google\Chrome\Application\chrome.exe"), "Chrome: установка в профиль пользователя ловится");
         var folder = ConfigBuilder.AppPathRegexes(@"C:\Games\Steam")[0];
