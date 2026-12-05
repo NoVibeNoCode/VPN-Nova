@@ -1,0 +1,70 @@
+name: Publish VPN Nova 1.1.1 for Windows
+
+on:
+  push:
+    branches: [publish/windows-1.1.1]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-windows-1.1.1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: NoVibeNoCode/VPN-Nova
+      RELEASE_TAG: v1.1.1-win
+      VALIDATED_RUN: '47517251749'
+      SOURCE_SHA: '86d8a78e7ab0af1b656185d5f5950c5c0ae3e912'
+    steps:
+      - name: Publish the validated build
+        shell: bash
+        run: |
+          set -euo pipefail
+          run="$(gh api "repos/$GH_REPO/actions/runs/$VALIDATED_RUN" --jq '.head_sha + " " + .conclusion')"
+          test "$run" = "$SOURCE_SHA success"
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" = "$SOURCE_SHA"
+
+          gh run download "$VALIDATED_RUN" --name vpn-nova-windows-x64 --dir release-files
+          cd release-files
+          setup=VPN-Nova-1.1.1-setup.exe
+          zip=VPN-Nova-1.1.1-win-x64.zip
+          assets=("$setup" "$setup.sha256" "$zip" "$zip.sha256")
+          sed -i 's/\r$//' "$setup.sha256" "$zip.sha256"
+          sha256sum --strict -c "$setup.sha256" "$zip.sha256"
+
+          cat > ../release-notes.md <<'NOTES'
+          Первый стабильный выпуск VPN Nova для **Windows 11 x64**.
+          
+          - **Установщик** `VPN-Nova-1.1.1-setup.exe` добавляет VPN Nova в меню «Пуск» и в список установленных приложений.
+          - **ZIP** `VPN-Nova-1.1.1-win-x64.zip` можно распаковать и запустить из папки. .NET уже входит в обе сборки.
+          - Обновлена служба NovaVPN до версии 0.1.1. Ядро — sing-box 1.14.2-nova.1.
+          - Проверены импорт ссылок, правила приложений и доменов, работа kill switch и шесть протоколов VPN.
+          
+          ### Установка и переход с беты
+          
+          Закрой бету через меню в трее. Установи и запусти VPN Nova, затем нажми **«Установить службу»** или **«Обновить службу»**. Серверы и правила загружаются из прежнего профиля в `%LOCALAPPDATA%\Nova\profile.json`.
+          
+          Пакеты не подписаны. SHA-256 для каждого файла — в соседнем файле `.sha256`.
+          
+          **English:** First stable release for Windows 11 x64. Includes a setup executable, a portable ZIP, and SHA-256 checksums. Quit the beta, launch the new app and install or update the NovaVPN service. The existing profile is reused.
+          NOTES
+
+          gh release create "$RELEASE_TAG" "${assets[@]}" \
+            --target "$SOURCE_SHA" --draft --latest=false \
+            --title 'VPN Nova 1.1.1 для Windows' --notes-file ../release-notes.md
+
+          release_id="$(gh api "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == \"$RELEASE_TAG\" and .draft) | .id")"
+          for asset in "${assets[@]}"; do
+            digest="$(gh api "repos/$GH_REPO/releases/$release_id/assets" --jq ".[] | select(.name == \"$asset\") | .digest")"
+            expected="$(sha256sum "$asset" | cut -d ' ' -f 1)"
+            test "$digest" = "sha256:$expected"
+          done
+
+          gh release edit "$RELEASE_TAG" --draft=false --latest=false
