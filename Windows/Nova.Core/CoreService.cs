@@ -141,29 +141,29 @@ public sealed class ServiceCore(string pipeName = SystemPaths.PipeName) : ICoreS
     public static void Uninstall(string appDir) =>
         RunElevated(Path.Combine(appDir, "Nova.Service.exe"), "uninstall");
 
-    /// Where the elevated installer reports errors: our temp folder (the elevated process may run as
-    /// another account with its own %TEMP%).
-    static string InstallLog => Path.Combine(Path.GetTempPath(), "nova-service-install.log");
-
     static string CurrentUserSid() =>
         OperatingSystem.IsWindows() ? System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value : "S-1-0-0";
 
     static void RunElevated(string exe, string args)
     {
-        try { File.Delete(InstallLog); } catch (IOException) { }
-        var psi = new ProcessStartInfo(exe, $"{args} --log \"{InstallLog}\"") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+        var psi = new ProcessStartInfo(exe, args)
+        {
+            UseShellExecute = true,
+            Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden,
+        };
         Process? p;
         try { p = Process.Start(psi); }
         catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode == 1223)
         {
             throw new CoreException("Отменено: Windows не получила разрешение администратора.");
         }
-        if (p == null) throw new CoreException("Не удалось запустить установщик службы.");
-        p.WaitForExit();
-        if (p.ExitCode != 0)
+        using (p)
         {
-            var detail = File.Exists(InstallLog) ? File.ReadAllText(InstallLog).Trim() : $"код {p.ExitCode}";
-            throw new CoreException(detail.Split('\n').Last().Trim());
+            if (p == null) throw new CoreException("Не удалось запустить установщик службы.");
+            p.WaitForExit();
+            if (p.ExitCode != 0)
+                throw new CoreException($"Установщик службы завершился с ошибкой (код {p.ExitCode}).");
         }
     }
 }

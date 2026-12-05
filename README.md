@@ -18,19 +18,19 @@
 
 Требуется macOS 14+ на Apple Silicon.
 
-## Windows 11 (бета)
+## Windows 11 (x64)
 
 Порт с теми же возможностями: трей, живая карта, правила по программам и доменам, kill switch. Код — `Windows/` (C#, .NET 10, Avalonia).
 
-> **Бета.** Сборка собрана и проверена автотестами на Mac (самотест ядра, служба через pipe, снимки всех экранов), но на настоящем ПК с Windows ещё не запускалась. Пиши в Issues, если что-то не так.
-
-1. Скачай `VPN-Nova-<версия>-win-x64.zip` из [Releases](../../releases), распакуй куда удобно, запусти `Nova.exe`. Сборка не подписана: SmartScreen → «Подробнее» → «Выполнить в любом случае».
-2. **«Установить службу»** → разрешение администратора (UAC), один раз. Ставится служба Windows `NovaVPN` с ядром sing-box; бинарники копируются в `C:\Program Files\VPN Nova\Service`.
+1. Скачай `VPN-Nova-<версия>-setup.exe` из [Releases](../../releases), запусти установщик и открой VPN Nova из меню «Пуск». Для запуска из папки скачай ZIP для Windows x64, распакуй его и открой `Nova.exe`.
+2. Нажми **«Установить службу»** и подтверди запрос администратора. Служба Windows `NovaVPN` запускает ядро sing-box. При переходе с беты выйди из старой версии через трей, открой новую и обнови службу. Серверы и правила хранятся в `%LOCALAPPDATA%\Nova\profile.json`.
 3. Серверы → ссылка → Импорт, Правила → программы и домены. Включай звездой. Окно закрывается в трей.
 
-Правило по программе срабатывает по имени `.exe` в любой папке (переживает обновления). Служба принимает команды только от пользователя, который её установил (named pipe с ACL), и применяет только конфиг формы Nova (`ConfigGuard`). Проверка на ПК: `Tests\selftest.ps1` и `Tests\tun-test.ps1` (от администратора).
+Сборка не подписана. Сверить SHA-256 скачанного файла с контрольной суммой в релизе можно командой `Get-FileHash -Algorithm SHA256 .\VPN-Nova-<версия>-setup.exe`.
 
-Сборка — на Mac: `Scripts/build-windows.sh` (сам скачает .NET SDK и Go в `vendor/`, кросс-соберёт `sing-box.exe` с тем же патчем). Установщик — `Windows/Installer/nova.iss` (Inno Setup, на Windows).
+Правило по программе срабатывает по имени `.exe` в любой папке. Служба принимает команды через именованный канал с ограниченным доступом и проверяет конфиг через `ConfigGuard`. В пакете есть `Tests\selftest.ps1` и `Tests\tun-test.ps1` (для теста TUN нужны права администратора).
+
+Сборка на Windows — `Scripts/build-windows.ps1` с .NET SDK 10, Go 1.27.1, Git и Inno Setup 6. Установщик, ZIP и их контрольные суммы появятся в `build/windows`. Кросс-сборка ZIP на Mac — `Scripts/build-windows.sh`.
 
 ## Установка (macOS)
 
@@ -98,6 +98,6 @@ VPN Nova is a free macOS (14+, Apple Silicon) menu-bar client that routes indivi
 
 Build: `Scripts/build.sh`, package: `Scripts/make-dmg.sh`, test: `Scripts/test.sh`. The app is ad-hoc signed, so allow it in *System Settings → Privacy & Security* on first launch.
 
-**Windows 11 (beta):** a C#/Avalonia port in `Windows/` with the same features — tray menu, routes map, per-app (by `.exe` name) and per-domain rules, kill switch. The core runs as the `NovaVPN` Windows service (LocalSystem), driven over a named pipe restricted to the installing user, with the same config allowlist. Download the `win-x64` zip from Releases, run `Nova.exe`, click "Установить службу" (one UAC prompt). Cross-built on macOS with `Scripts/build-windows.sh`. Not yet tested on real Windows hardware.
+**Windows 11 (x64):** a C#/Avalonia port in `Windows/` with a tray menu, routes map, per-app and per-domain rules, and a kill switch. Download the installer or portable ZIP from [Releases](../../releases). Launch VPN Nova and select "Установить службу" to install the `NovaVPN` Windows service. The packages are unsigned. SHA-256 checksums are in the release. Build with `Scripts/build-windows.ps1`.
 
 License: GPL-3.0.

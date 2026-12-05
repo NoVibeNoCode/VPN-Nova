@@ -6,8 +6,8 @@ using Nova.Service;
 
 // VPN Nova service. Modes:
 //   service                       run as the Windows service (SCM starts it like this)
-//   install --from <app dir> --owner <SID> --version <v> [--log <file>]   elevated, from the app
-//   uninstall [--log <file>]      elevated, from the app
+//   install --from <app dir> --owner <SID> --version <v>   elevated, from the app
+//   uninstall                    elevated, from the app
 //   console --data <dir> --singbox <exe> --rulesets <dir> [--pipe <name>]  test mode (any OS, no admin)
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -36,8 +36,6 @@ switch (args.FirstOrDefault())
         }
         catch (Exception e)
         {
-            // The app (not elevated) shows this line to the user.
-            if (Arg("--log") is { } log) File.WriteAllText(log, e.Message);
             Console.Error.WriteLine(e.Message);
             return 1;
         }

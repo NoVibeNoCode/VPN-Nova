@@ -1,6 +1,6 @@
 <Project>
-  <!-- Shared by every VPN Nova for Windows project. Versions come from App/VERSION and App/SERVICE_VERSION
-       (one source for macOS and Windows); Scripts/build-windows.sh passes them in. -->
+  <!-- The Windows build scripts pass in the app version from App/VERSION and the service version
+       from Windows/SERVICE_VERSION. -->
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
