@@ -26,10 +26,10 @@ function Invoke-Checked($Exe, [string[]]$Arguments) {
 }
 
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid release version: $version" }
-$dotnetPath = (Get-Command $Dotnet -CommandType Application).Source
-$goPath = (Get-Command $Go -CommandType Application).Source
+$dotnetPath = (Get-Command $Dotnet -CommandType Application | Select-Object -First 1).Source
+$goPath = (Get-Command $Go -CommandType Application | Select-Object -First 1).Source
 if (-not $SkipInstaller) {
-    $innoPath = (Get-Command $InnoCompiler -CommandType Application).Source
+    $innoPath = (Get-Command $InnoCompiler -CommandType Application | Select-Object -First 1).Source
 }
 $goVersion = Invoke-Checked $goPath @("version")
 if ($goVersion -notmatch '\bgo1\.27\.1\b') { throw "Go 1.27.1 is required. Found: $goVersion" }
@@ -37,7 +37,7 @@ if ($goVersion -notmatch '\bgo1\.27\.1\b') { throw "Go 1.27.1 is required. Found
 New-Item -ItemType Directory -Force -Path $vendor, $build, $licenses, $ruleSets, $tests | Out-Null
 $source = Join-Path $vendor "sing-box-src"
 if (-not (Test-Path (Join-Path $source ".git"))) {
-    Invoke-Checked "git.exe" @("clone", "--depth", "1", "--branch", $coreTag, "https://github.com/SagerNet/sing-box.git", $source)
+    Invoke-Checked "git.exe" @("clone", "-c", "core.autocrlf=false", "--depth", "1", "--branch", $coreTag, "https://github.com/SagerNet/sing-box.git", $source)
 }
 if ((Invoke-Checked "git.exe" @("-C", $source, "rev-parse", "HEAD")) -ne $coreCommit) {
     throw "Expected sing-box $coreTag ($coreCommit) in $source"
@@ -57,6 +57,8 @@ $env:GOOS = "windows"
 $env:GOARCH = "amd64"
 $env:CGO_ENABLED = "0"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+$env:DOTNET_GENERATE_ASPNET_CERTIFICATE = "false"
+$env:DOTNET_NOLOGO = "1"
 Push-Location $source
 try {
     $tags = "with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api"

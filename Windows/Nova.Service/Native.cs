@@ -49,7 +49,8 @@ static partial class Native
     /// Ctrl+Break to every process on our console: sing-box shuts down cleanly (routes, Wintun adapter).
     public static void SendCtrlBreak()
     {
-        if (OperatingSystem.IsWindows()) GenerateConsoleCtrlEvent(CtrlBreakEvent, 0);
+        if (OperatingSystem.IsWindows() && _handler is not null)
+            GenerateConsoleCtrlEvent(CtrlBreakEvent, 0);
     }
 
     // MARK: Job object: sing-box never outlives the service
